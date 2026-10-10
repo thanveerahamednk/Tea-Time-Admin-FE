@@ -1,0 +1,6 @@
+{
+  "name": "Tea Time - Enterprise F&B ERP",
+  "description": "Multi-outlet Enterprise Resource Planning system for Tea Time managing 40+ outlets, inventory, POS orders, supply chain, and financials.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
