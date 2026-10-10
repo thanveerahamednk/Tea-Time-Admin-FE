@@ -22,8 +22,8 @@ import LogoutIcon from '@mui/icons-material/Logout';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import SyncIcon from '@mui/icons-material/Sync';
 import { useNavigate } from 'react-router-dom';
-import { useErpStore } from '../../../store/useErpStore';
-import { useAuthStore } from '../../../store/useAuthStore';
+import { useErpStore } from '../../../stores/useErpStore';
+import { useAuthStore } from '../../../stores/useAuthStore';
 import { TeaTimeLogo } from '../../../assets/TeaTimeLogo';
 
 interface AppHeaderProps {

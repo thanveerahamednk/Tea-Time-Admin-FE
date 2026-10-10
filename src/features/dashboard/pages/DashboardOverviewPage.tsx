@@ -20,7 +20,7 @@ import SpeedIcon from '@mui/icons-material/Speed';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import QueryStatsIcon from '@mui/icons-material/QueryStats';
 import { useNavigate } from 'react-router-dom';
-import { useErpStore } from '../../../store/useErpStore';
+import { useErpStore } from '../../../stores/useErpStore';
 
 export const DashboardOverviewPage: React.FC = () => {
   const navigate = useNavigate();

@@ -22,7 +22,7 @@ import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import LocalCafeIcon from '@mui/icons-material/LocalCafe';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import AddIcon from '@mui/icons-material/Add';
-import { useErpStore } from '../../../store/useErpStore';
+import { useErpStore } from '../../../stores/useErpStore';
 import type { LiveOrder, OrderStatus } from '../../../types';
 
 export const LiveOrdersPage: React.FC = () => {

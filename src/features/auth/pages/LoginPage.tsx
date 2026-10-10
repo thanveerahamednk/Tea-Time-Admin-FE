@@ -15,7 +15,7 @@ import {
 import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
 import { TeaTimeLogo } from "../../../assets/TeaTimeLogo";
-import { useAuthStore, DEMO_ADMIN_USER } from "../../../store/useAuthStore";
+import { useAuthStore, DEMO_ADMIN_USER } from "../../../stores/useAuthStore";
 import { loginSchema, LoginFormData } from "../schemas/loginSchema";
 import type { User } from "../../../types";
 

@@ -23,7 +23,7 @@ import {
 import AddIcon from '@mui/icons-material/Add';
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import SearchIcon from '@mui/icons-material/Search';
-import { useErpStore } from '../../../store/useErpStore';
+import { useErpStore } from '../../../stores/useErpStore';
 import { Expense } from '../../../types';
 
 export const ExpensesPage: React.FC = () => {

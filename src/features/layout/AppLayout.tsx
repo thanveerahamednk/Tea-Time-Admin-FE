@@ -3,7 +3,7 @@ import { Outlet } from 'react-router-dom';
 import { Box, Container } from '@mui/material';
 import { AppHeader } from './components/AppHeader';
 import { AppSidebar } from './components/AppSidebar';
-import { useErpStore } from '../../store/useErpStore';
+import { useErpStore } from '../../stores/useErpStore';
 
 export const AppLayout: React.FC = () => {
   const sidebarOpen = useErpStore((s) => s.sidebarOpen);

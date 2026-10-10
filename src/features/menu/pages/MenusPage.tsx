@@ -15,7 +15,7 @@ import FastfoodIcon from '@mui/icons-material/Fastfood';
 import BakeryDiningIcon from '@mui/icons-material/BakeryDining';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { useNavigate } from 'react-router-dom';
-import { useErpStore } from '../../../store/useErpStore';
+import { useErpStore } from '../../../stores/useErpStore';
 
 export const MenusPage: React.FC = () => {
   const navigate = useNavigate();

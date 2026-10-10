@@ -25,8 +25,9 @@ import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
 import ChairIcon from '@mui/icons-material/Chair';
 import { Outlet, OutletFormat, OutletStatus } from '../../../types';
-import { useErpStore } from '../../../store/useErpStore';
-import { ConfirmationModal, AlertModal } from '../../../components/common';
+import { useErpStore } from '../../../stores/useErpStore';
+import { ConfirmationModal } from '@components/status-widgets/ConfirmationModal';
+import { AlertModal } from '@components/status-widgets/AlertModal';
 
 interface CreateOutletModalProps {
   open: boolean;

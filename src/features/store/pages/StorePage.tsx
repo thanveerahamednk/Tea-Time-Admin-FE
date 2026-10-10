@@ -16,7 +16,7 @@ import {
 import StoreIcon from '@mui/icons-material/Store';
 import PointOfSaleIcon from '@mui/icons-material/PointOfSale';
 import SignalCellularAltIcon from '@mui/icons-material/SignalCellularAlt';
-import { useErpStore } from '../../../store/useErpStore';
+import { useErpStore } from '../../../stores/useErpStore';
 
 export const StorePage: React.FC = () => {
   const { storeTerminals, outlets, selectedOutletId } = useErpStore();

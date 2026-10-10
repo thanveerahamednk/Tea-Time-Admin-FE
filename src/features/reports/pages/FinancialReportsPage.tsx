@@ -20,7 +20,7 @@ import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
 import CreditCardIcon from '@mui/icons-material/CreditCard';
 import PaymentsIcon from '@mui/icons-material/Payments';
 import DeliveryDiningIcon from '@mui/icons-material/DeliveryDining';
-import { useErpStore } from '../../../store/useErpStore';
+import { useErpStore } from '../../../stores/useErpStore';
 
 export const FinancialReportsPage: React.FC = () => {
   const { outlets } = useErpStore();

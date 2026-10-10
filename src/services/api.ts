@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useErpStore } from '../store/useErpStore';
+import { useErpStore } from '../stores/useErpStore';
 import type { Outlet, LiveOrder, MenuItem, InventoryItem, PurchaseOrder } from '../types';
 
 export const useOutletsQuery = () => {
