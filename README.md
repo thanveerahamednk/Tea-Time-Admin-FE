@@ -7,8 +7,8 @@ Enterprise Resource Planning system for **Tea Time**, managing 40+ outlets, POS 
 
 ## Prerequisites
 
-- **Node.js**: `v24.21.0` (or `v20.x`+)
-- **Package Manager**: `pnpm` (`v12.11.2` or later) or `npm`
+- **Node.js**: `24.x` (Vercel selects the available minor/patch release)
+- **Package Manager**: `pnpm@12.11.2`, as pinned in `package.json`
 
 ---
 
@@ -44,6 +44,14 @@ The application will start on:
 - **`pnpm run build`**: Builds optimized production assets in the `dist/` directory.
 - **`pnpm run preview`**: Previews the production build locally.
 - **`pnpm run lint`**: Runs TypeScript type checking (`tsc --noEmit`).
+
+## Vercel deployment
+
+Import the repository with its root directory set to the project root. `vercel.json` selects Vite, runs `pnpm run build`, serves `dist`, and routes page refreshes such as `/users` back to the React app.
+
+Keep the install command on automatic detection so Vercel uses the pinned pnpm version and the committed lockfile. Use Node.js `24.x` in the project settings.
+
+`pnpm-workspace.yaml` explicitly permits the lifecycle scripts for `@google/genai`, `esbuild`, and `protobufjs`. Placeholder approvals cause `ERR_PNPM_IGNORED_BUILDS` during CI installation. Review any newly reported package and record an explicit `true` or `false` decision; do not disable build-script checks globally.
 
 ---
 
