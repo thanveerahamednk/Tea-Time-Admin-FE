@@ -1,0 +1,41 @@
+.erp-data-table { display: flex; flex-direction: column; min-width: 0; min-height: 480px; height: 100%; color: var(--form-text); background: #fff; font-size: 12px; }
+.erp-table-column-controls { display: flex; flex-shrink: 0; }
+.erp-table-column-controls .erp-form-button:first-child { border-radius: 4px 0 0 4px; }
+.erp-table-column-controls .erp-form-button:last-child { min-width: 30px; margin-left: -1px; padding: 6px; border-radius: 0 4px 4px 0; }
+.erp-table-column-controls span { padding: 0 4px; background: var(--form-background); color: var(--form-muted); font-size: 9px; }
+.erp-table-scroll { flex: 1; min-height: 0; overflow: auto; border: 1px solid var(--form-border); }
+.erp-table-scroll table { table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: 11px; }
+.erp-table-scroll th, .erp-table-scroll td { box-sizing: border-box; height: 36px; padding: 0 8px; overflow: hidden; border-right: 1px solid var(--form-border); border-bottom: 1px solid var(--form-border); white-space: nowrap; text-overflow: ellipsis; text-align: left; font-weight: 400; }
+.erp-table-scroll th:last-child, .erp-table-scroll td:last-child { border-right: 0; }
+.erp-table-scroll th { position: sticky; top: 0; z-index: 1; background: var(--form-background); font-size: 10px; font-weight: 600; }
+.erp-table-scroll tbody tr:nth-child(even) { background: #fdfaf8; }
+.erp-table-scroll tbody tr:hover { background: var(--form-hover); }
+.erp-table-scroll .is-pinned-right { position: sticky; z-index: 2; background: #fff; }
+.erp-table-scroll th.is-pinned-right { z-index: 3; background: var(--form-background); }
+.erp-table-scroll .is-first-pinned { border-left: 1px solid var(--form-border); }
+.erp-table-scroll tbody tr:nth-child(even) > .is-pinned-right { background: #fdfaf8; }
+.erp-table-scroll tbody tr:hover > .is-pinned-right { background: var(--form-hover); }
+.erp-table-header-content { position: relative; display: flex; align-items: center; gap: 4px; min-width: 0; height: 35px; padding-right: 4px; }
+.erp-table-header-content > span:not(.erp-table-resizer) { overflow: hidden; text-overflow: ellipsis; }
+.erp-table-sort { display: inline-flex; align-items: center; gap: 4px; min-width: 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.erp-table-sort svg { flex-shrink: 0; color: var(--form-muted); }
+.erp-table-drag-handle { display: grid; place-items: center; flex-shrink: 0; width: 10px; height: 25px; padding: 0; border: 0; background: transparent; color: var(--form-muted); opacity: 0.35; cursor: grab; touch-action: none; }
+.erp-table-scroll th:hover .erp-table-drag-handle, .erp-table-drag-handle:focus-visible { opacity: 1; }
+.erp-table-resizer { position: absolute; top: 0; right: -8px; width: 7px; height: 100%; cursor: col-resize; touch-action: none; }
+.erp-table-resizer:hover, .erp-table-resizer:focus-visible { background: var(--form-hover); border-right: 2px solid var(--form-primary); }
+.erp-table-scroll .is-dragging { background: var(--form-hover); opacity: 0.6; }
+.erp-table-scroll th.is-drop-target { box-shadow: inset 3px 0 var(--form-primary); }
+.erp-table-scroll .erp-table-empty { height: 42px; text-align: center; color: var(--form-muted); }
+.erp-table-pagination { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; flex-shrink: 0; min-height: 45px; padding: 8px 1px 0; color: var(--form-muted); font-size: 11px; }
+.erp-table-pagination > label { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+.erp-table-pagination select { height: 28px; padding: 2px 7px; border: 1px solid var(--form-border); border-radius: 4px; background: #fff; color: var(--form-text); font: inherit; }
+.erp-table-pagination nav, .erp-table-page-number { display: flex; align-items: center; gap: 4px; }
+.erp-table-pagination button { display: grid; place-items: center; min-width: 26px; height: 28px; padding: 0 5px; border: 1px solid var(--form-border); border-radius: 4px; background: #fff; color: var(--form-text); font: inherit; cursor: pointer; }
+.erp-table-pagination button[aria-current="page"] { border-color: var(--form-primary); background: var(--form-primary); color: #fff; }
+.erp-table-pagination button:disabled { opacity: 0.3; cursor: default; }
+.erp-table-column-menu.MuiPaper-root { min-width: 180px; padding: 11px; border: 1px solid var(--form-border); border-radius: 7px; background: var(--form-surface); font-size: 12px; }
+.erp-table-column-menu strong { display: block; margin-bottom: 7px; font-size: 11px; font-weight: 600; }
+.erp-table-column-menu label { display: flex; align-items: center; gap: 8px; min-height: 30px; color: var(--form-text); }
+.erp-table-column-menu input { accent-color: var(--form-primary); }
+.erp-data-table button:focus-visible, .erp-table-pagination select:focus-visible, .erp-table-scroll:focus-visible { outline: 2px solid var(--form-primary); outline-offset: 2px; }
+@media (max-width: 600px) { .erp-table-pagination { justify-content: flex-start; } .erp-table-pagination > span { margin-left: auto; } .erp-data-table { min-height: 420px; } }

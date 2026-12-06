@@ -1,16 +1,17 @@
 import { createTheme } from '@mui/material/styles';
+import { appColors } from './tokens';
 
 export const appTheme = createTheme({
   palette: {
     mode: 'light',
     primary: {
-      main: '#DC2626', // Tea Time signature vibrant crimson
-      dark: '#991B1B',
+      main: appColors.primary,
+      dark: appColors.primaryDark,
       light: '#EF4444',
       contrastText: '#FFFFFF',
     },
     secondary: {
-      main: '#EA580C', // Warm tea amber / spice orange
+      main: appColors.accent,
       dark: '#C2410C',
       light: '#F97316',
       contrastText: '#FFFFFF',
@@ -31,14 +32,15 @@ export const appTheme = createTheme({
       dark: '#0369A1',
     },
     background: {
-      default: '#F8FAFC',
-      paper: '#FFFFFF',
+      default: appColors.background,
+      paper: appColors.paper,
     },
     text: {
-      primary: '#0F172A',
-      secondary: '#475569',
+      primary: appColors.text,
+      secondary: appColors.muted,
     },
-    divider: '#E2E8F0',
+    divider: appColors.divider,
+    action: { hover: appColors.hover, selected: '#fce8e0' },
   },
   typography: {
     fontFamily: '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
@@ -100,6 +102,11 @@ export const appTheme = createTheme({
           '&:hover': {
             boxShadow: 'none',
           },
+          '&.MuiButton-contained.MuiButton-colorPrimary': {
+            backgroundImage: appColors.active,
+            '&:hover': { backgroundImage: appColors.active, filter: 'brightness(0.97)' },
+            '&.Mui-disabled': { backgroundImage: 'none' },
+          },
         },
       },
     },
@@ -107,7 +114,7 @@ export const appTheme = createTheme({
       styleOverrides: {
         root: {
           borderRadius: 10,
-          border: '1px solid #E2E8F0',
+          border: `1px solid ${appColors.divider}`,
           boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.04)',
         },
       },
@@ -125,14 +132,14 @@ export const appTheme = createTheme({
     MuiTableHead: {
       styleOverrides: {
         root: {
-          backgroundColor: '#F8FAFC',
+          backgroundColor: appColors.background,
           '& .MuiTableCell-root': {
             fontWeight: 700,
             fontSize: '0.75rem',
             textTransform: 'uppercase',
             letterSpacing: '0.05em',
-            color: '#64748B',
-            borderBottom: '1px solid #E2E8F0',
+            color: appColors.muted,
+            borderBottom: `1px solid ${appColors.divider}`,
             padding: '10px 16px',
           },
         },
@@ -143,7 +150,7 @@ export const appTheme = createTheme({
         root: {
           fontSize: '0.875rem',
           padding: '12px 16px',
-          borderBottom: '1px solid #F1F5F9',
+          borderBottom: `1px solid ${appColors.divider}`,
         },
       },
     },
@@ -151,7 +158,7 @@ export const appTheme = createTheme({
       styleOverrides: {
         root: {
           '&:hover': {
-            backgroundColor: '#F8FAFC',
+            backgroundColor: appColors.background,
           },
         },
       },
@@ -161,10 +168,10 @@ export const appTheme = createTheme({
         root: {
           borderRadius: 8,
           '& .MuiOutlinedInput-notchedOutline': {
-            borderColor: '#CBD5E1',
+            borderColor: appColors.divider,
           },
           '&:hover .MuiOutlinedInput-notchedOutline': {
-            borderColor: '#94A3B8',
+            borderColor: appColors.muted,
           },
         },
       },

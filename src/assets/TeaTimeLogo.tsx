@@ -2,7 +2,7 @@ import React from 'react';
 import { Box, Typography } from '@mui/material';
 
 interface LogoProps {
-  variant?: 'full' | 'compact' | 'horizontal';
+  variant?: 'full' | 'compact' | 'horizontal' | 'restaurant';
   size?: 'small' | 'medium' | 'large';
   lightMode?: boolean;
 }
@@ -27,6 +27,31 @@ export const TeaTimeLogo: React.FC<LogoProps> = ({
   const scale = getScale();
   const textColor = lightMode ? '#0F172A' : '#FFFFFF';
   const circleStroke = lightMode ? '#0F172A' : '#FFFFFF';
+
+  if (variant === 'restaurant') {
+    return (
+      <Box className="login-restaurant-logo" sx={{ display: 'inline-flex', alignItems: 'center', gap: '18px' }}>
+        <Box className="login-restaurant-emblem" aria-hidden="true" sx={{
+          display: 'flex',
+          '& svg': { width: 106, height: 120 },
+          '& [stroke]': { stroke: '#e51c28' },
+          '& [fill]:not([fill="none"])': { fill: '#e51c28' },
+        }}>
+          <TeaTimeLogo variant="compact" lightMode />
+        </Box>
+        <Box>
+          <Typography className="login-restaurant-wordmark" component="span" sx={{
+            display: 'block', color: '#09090b', fontSize: 'clamp(38px, 3.4vw, 57px)',
+            fontWeight: 800, letterSpacing: '-2px', lineHeight: 1.15,
+          }}>TeaTime</Typography>
+          <Typography component="span" sx={{
+            display: 'block', mt: '6px', pl: '3px', color: '#25232c',
+            fontSize: 'clamp(11px, 1.15vw, 19px)', letterSpacing: '0.28em', lineHeight: 1.5,
+          }}>RESTAURANT</Typography>
+        </Box>
+      </Box>
+    );
+  }
 
   if (variant === 'compact') {
     return (

@@ -1,347 +1,124 @@
 import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import {
-  AppBar,
-  Toolbar,
-  IconButton,
-  Typography,
-  Box,
-  Badge,
-  Menu,
-  MenuItem,
-  Divider,
-  Button,
-  Chip,
-  Tooltip,
-  Drawer,
-  List,
-  ListItem,
+  AppBar, Avatar, Badge, Box, Button, ButtonBase, Chip, Divider, Drawer,
+  IconButton, List, ListItem, Menu, MenuItem, Toolbar, Tooltip, Typography,
 } from '@mui/material';
-import MenuIcon from '@mui/icons-material/Menu';
-import NotificationsOutlinedIcon from '@mui/icons-material/NotificationsOutlined';
-import LogoutIcon from '@mui/icons-material/Logout';
-import WarningAmberIcon from '@mui/icons-material/WarningAmber';
-import SyncIcon from '@mui/icons-material/Sync';
-import { useNavigate } from 'react-router-dom';
-import { useErpStore } from '../../../stores/useErpStore';
+import { AlertTriangle, Bell, Check, LogOut, Menu as MenuIcon, RefreshCw, Settings2, UsersRound, X } from 'lucide-react';
+import { useScopedErpStore } from '../../../hooks/useScopedErpStore';
+import { useAccess } from '../../../hooks/useAccess';
 import { useAuthStore } from '../../../stores/useAuthStore';
 import { TeaTimeLogo } from '../../../assets/TeaTimeLogo';
+import johnDoeAvatar from '../../../assets/john-doe.jpg';
+import { appColors, layoutSizes } from '../../../theme/tokens';
 
 interface AppHeaderProps {
   onToggleSidebar: () => void;
+  sidebarOpen: boolean;
 }
 
-export const AppHeader: React.FC<AppHeaderProps> = ({ onToggleSidebar }) => {
+export const AppHeader: React.FC<AppHeaderProps> = ({ onToggleSidebar, sidebarOpen }) => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { user, logout } = useAuthStore();
-  const {
-    timeRange,
-    setTimeRange,
-    alerts,
-    markAlertAsRead,
-  } = useErpStore();
-
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const [alertsDrawerOpen, setAlertsDrawerOpen] = useState(false);
+  const { alerts, markAlertAsRead } = useScopedErpStore();
+  const { canAccess, role, homePath } = useAccess();
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+  const [alertsOpen, setAlertsOpen] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const unreadCount = alerts.filter(alert => !alert.isRead).length;
 
-  const unreadAlertsCount = alerts.filter((a) => !a.isRead).length;
-
-  const handleProfileClick = (event: React.MouseEvent<HTMLElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
-
-  const handleProfileClose = () => {
-    setAnchorEl(null);
-  };
-
-  const handleLogout = () => {
-    handleProfileClose();
-    logout();
-    navigate('/login');
-  };
-
-  const handleManualRefresh = () => {
+  const handleRefresh = async () => {
+    if (isRefreshing) return;
     setIsRefreshing(true);
-    setTimeout(() => {
-      setIsRefreshing(false);
-    }, 400);
+    try { await queryClient.invalidateQueries(); }
+    finally { setIsRefreshing(false); }
   };
 
   return (
     <>
-      <AppBar
-        position="sticky"
-        elevation={0}
-        sx={{
-          bgcolor: '#0F172A',
-          color: '#F8FAFC',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-          zIndex: (theme) => theme.zIndex.drawer + 1,
-        }}
-      >
-        <Toolbar sx={{ minHeight: '64px !important', px: { xs: 1.5, md: 3 }, gap: 2 }}>
-          {/* Sidebar Toggle Button */}
-          <IconButton
-            edge="start"
-            color="inherit"
-            aria-label="toggle navigation sidebar"
-            onClick={onToggleSidebar}
-            sx={{ mr: { xs: 0, sm: 1 }, color: '#94A3B8', '&:hover': { color: '#FFFFFF' } }}
-          >
-            <MenuIcon />
+      <AppBar position="sticky" elevation={0} sx={{
+        bgcolor: appColors.paper, color: appColors.text,
+        height: layoutSizes.header,
+        borderBottom: `1px solid ${appColors.divider}`, zIndex: theme => theme.zIndex.drawer + 1,
+      }}>
+        <Toolbar disableGutters sx={{ minHeight: `${layoutSizes.header - 1}px !important`, px: { xs: 1, sm: 1.5 }, gap: { xs: 0.5, sm: 1 } }}>
+          <IconButton onClick={onToggleSidebar} aria-label={sidebarOpen ? 'Collapse navigation' : 'Expand navigation'}
+            aria-expanded={sidebarOpen} aria-controls="app-navigation" sx={{ width: 40, height: 40, color: appColors.muted }}>
+            <MenuIcon size={21} strokeWidth={1.8} />
           </IconButton>
-
-          {/* Brand Logo in Header */}
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              cursor: 'pointer',
-              userSelect: 'none',
-              mr: 2,
-            }}
-            onClick={() => navigate('/dashboard')}
-          >
-            <TeaTimeLogo variant="horizontal" size="small" />
-          </Box>
-
-          {/* Time Range Filter (Today / Yesterday / Week / Month) */}
-          <Box sx={{ display: { xs: 'none', lg: 'flex' }, alignItems: 'center', bgcolor: 'rgba(255, 255, 255, 0.06)', borderRadius: 1.5, p: 0.5 }}>
-            {(['TODAY', 'YESTERDAY', 'THIS_WEEK', 'THIS_MONTH'] as const).map((r) => (
-              <Button
-                key={r}
-                size="small"
-                onClick={() => setTimeRange(r)}
-                sx={{
-                  color: timeRange === r ? '#FFFFFF' : '#94A3B8',
-                  bgcolor: timeRange === r ? '#DC2626' : 'transparent',
-                  fontWeight: 600,
-                  fontSize: '0.75rem',
-                  px: 1.25,
-                  py: 0.4,
-                  minWidth: 'auto',
-                  borderRadius: 1,
-                  '&:hover': {
-                    bgcolor: timeRange === r ? '#DC2626' : 'rgba(255, 255, 255, 0.1)',
-                  },
-                }}
-              >
-                {r.replace('_', ' ')}
-              </Button>
-            ))}
-          </Box>
-
-          <Box sx={{ flexGrow: 1 }} />
-
-          {/* Sync status indicator */}
-          <Tooltip title="Live F&B POS Kitchen Stream Active">
-            <Box
-              onClick={handleManualRefresh}
-              sx={{
-                display: { xs: 'none', md: 'flex' },
-                alignItems: 'center',
-                gap: 0.75,
-                px: 1.25,
-                py: 0.5,
-                borderRadius: 1,
-                bgcolor: 'rgba(22, 163, 74, 0.12)',
-                border: '1px solid rgba(34, 197, 94, 0.25)',
-                cursor: 'pointer',
-              }}
-            >
-              <SyncIcon
-                sx={{
-                  color: '#22C55E',
-                  fontSize: 15,
-                  animation: isRefreshing ? 'spin 1s linear infinite' : 'none',
-                  '@keyframes spin': {
-                    '0%': { transform: 'rotate(0deg)' },
-                    '100%': { transform: 'rotate(360deg)' },
-                  },
-                }}
-              />
-              <Typography sx={{ color: '#22C55E', fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.02em' }}>
-                LIVE FEED
-              </Typography>
-            </Box>
+          <ButtonBase component={Link} to={homePath ?? '/dashboard'} aria-label="TeaTime home" sx={{ borderRadius: 1, mr: { xs: 0.5, md: 3 },
+            '& .login-restaurant-logo': { gap: '7px' },
+            '& .login-restaurant-emblem svg': { width: 30, height: 34 },
+            '& .login-restaurant-wordmark': { fontSize: 23, letterSpacing: '-0.9px' },
+            '& .login-restaurant-wordmark + span': { fontSize: 7, letterSpacing: '0.24em', mt: '1px', pl: '1px' },
+          }}><TeaTimeLogo variant="restaurant" /></ButtonBase>
+          <Box sx={{ flex: 1 }} />
+          <Tooltip title="Refresh data">
+            <IconButton aria-label="Refresh data" onClick={handleRefresh} disabled={isRefreshing} aria-busy={isRefreshing}
+              sx={{ color: appColors.muted, width: 36, height: 36,
+                '& svg': { animation: isRefreshing ? 'app-refresh 0.8s linear infinite' : 'none' },
+                '@keyframes app-refresh': { to: { transform: 'rotate(360deg)' } },
+                '@media (prefers-reduced-motion: reduce)': { '& svg': { animation: 'none' } },
+              }}><RefreshCw size={19} strokeWidth={1.8} /></IconButton>
           </Tooltip>
-
-          {/* Operational Alerts Bell */}
-          <Tooltip title="Operational Notifications & Stock Alerts">
-            <IconButton
-              color="inherit"
-              onClick={() => setAlertsDrawerOpen(true)}
-              sx={{ color: '#94A3B8', '&:hover': { color: '#FFFFFF' } }}
-            >
-              <Badge badgeContent={unreadAlertsCount} color="error" max={9}>
-                <NotificationsOutlinedIcon />
+          {canAccess('/employees') && <Tooltip title="Employees">
+            <IconButton component={Link} to="/employees" aria-label="Employees" sx={{ display: { xs: 'none', sm: 'inline-flex' }, color: appColors.muted, width: 36, height: 36 }}>
+              <UsersRound size={20} strokeWidth={1.8} />
+            </IconButton>
+          </Tooltip>}
+          <Tooltip title="Operational alerts">
+            <IconButton aria-label={`Operational alerts, ${unreadCount} unread`} onClick={() => setAlertsOpen(true)}
+              sx={{ color: appColors.muted, width: 36, height: 36 }}>
+              <Badge badgeContent={unreadCount} color="primary" max={99} sx={{ '& .MuiBadge-badge': { minWidth: 16, height: 16, fontSize: 9, border: `2px solid ${appColors.paper}` } }}>
+                <Bell size={20} strokeWidth={1.8} />
               </Badge>
             </IconButton>
           </Tooltip>
-
-          {/* User Profile Header */}
-          <Box
-            onClick={handleProfileClick}
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 1.25,
-              cursor: 'pointer',
-              p: 0.5,
-              borderRadius: 2,
-              '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.05)' },
-            }}
-          >
-            <Box
-              sx={{
-                width: 34,
-                height: 34,
-                borderRadius: '50%',
-                bgcolor: '#DC2626',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#FFFFFF',
-                fontWeight: 700,
-                fontSize: '0.875rem',
-              }}
-            >
-              {user?.name ? user.name.charAt(0) : 'T'}
+          <Divider orientation="vertical" flexItem sx={{ my: 1.75, mx: 0.5 }} />
+          <ButtonBase id="profile-button" onClick={e => setAnchorEl(e.currentTarget)} aria-label="Open account menu"
+            aria-controls={anchorEl ? 'account-menu' : undefined} aria-haspopup="true" aria-expanded={Boolean(anchorEl)}
+            sx={{ p: 0.5, borderRadius: '50%', '&:hover': { bgcolor: appColors.hover } }}>
+            <Avatar src={johnDoeAvatar} alt="John Doe" sx={{ width: 32, height: 32, bgcolor: appColors.sidebar }} />
+          </ButtonBase>
+          <Menu id="account-menu" anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={() => setAnchorEl(null)}
+            anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }} transformOrigin={{ horizontal: 'right', vertical: 'top' }}
+            slotProps={{ list: { 'aria-labelledby': 'profile-button' }, paper: { sx: { mt: 1, minWidth: 240, border: `1px solid ${appColors.divider}`, borderRadius: '12px' } } }}>
+            <Box sx={{ px: 2, py: 1 }}>
+              <Typography sx={{ fontSize: 13, fontWeight: 700 }}>{user?.name || 'Administrator'}</Typography>
+              <Typography sx={{ fontSize: 11, color: appColors.muted, mt: 0.25 }}>{user?.email}</Typography>
+              <Typography sx={{ fontSize: 10, color: appColors.muted, mt: 0.75 }}>{role?.name ?? 'No assigned role'}</Typography>
+              <Typography sx={{ fontSize: 10, color: appColors.muted, mt: 0.75 }}>{user?.department}</Typography>
             </Box>
-            <Box sx={{ display: { xs: 'none', md: 'block' }, textAlign: 'left', lineHeight: 1 }}>
-              <Typography sx={{ color: '#F8FAFC', fontSize: '0.8125rem', fontWeight: 600 }}>
-                {user?.name || 'Administrator'}
-              </Typography>
-              <Typography sx={{ color: '#EA580C', fontSize: '0.7rem', fontWeight: 600 }}>
-                {user?.role.replace('_', ' ') || 'SUPER ADMIN'}
-              </Typography>
-            </Box>
-          </Box>
-
-          {/* User Dropdown Menu */}
-          <Menu
-            anchorEl={anchorEl}
-            open={Boolean(anchorEl)}
-            onClose={handleProfileClose}
-            transformOrigin={{ horizontal: 'right', vertical: 'top' }}
-            anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
-            slotProps={{
-              paper: {
-                sx: {
-                  bgcolor: '#0F172A',
-                  color: '#F8FAFC',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
-                  minWidth: 230,
-                  mt: 1,
-                },
-              },
-            }}
-          >
-            <Box sx={{ px: 2, py: 1.5 }}>
-              <Typography variant="body2" sx={{ fontWeight: 700, color: '#FFFFFF' }}>
-                {user?.name}
-              </Typography>
-              <Typography variant="caption" sx={{ color: '#94A3B8' }}>
-                {user?.email}
-              </Typography>
-              <Box sx={{ mt: 0.5 }}>
-                <Chip
-                  label={user?.department || 'Executive HQ'}
-                  size="small"
-                  sx={{ bgcolor: 'rgba(255, 255, 255, 0.08)', color: '#CBD5E1', fontSize: '0.7rem' }}
-                />
-              </Box>
-            </Box>
-            <Divider sx={{ borderColor: 'rgba(255, 255, 255, 0.08)' }} />
-            <MenuItem onClick={handleLogout} sx={{ color: '#EF4444', fontSize: '0.84375rem', gap: 1 }}>
-              <LogoutIcon fontSize="small" />
-              Sign Out of Terminal
-            </MenuItem>
+            <Divider />
+            {canAccess('/settings') && <MenuItem onClick={() => { setAnchorEl(null); navigate('/settings'); }} sx={{ gap: 1.25, fontSize: 12 }}><Settings2 size={16} />Settings</MenuItem>}
+            <MenuItem onClick={() => { setAnchorEl(null); logout(); navigate('/login'); }} sx={{ gap: 1.25, fontSize: 12, color: appColors.primary }}><LogOut size={16} />Sign out</MenuItem>
           </Menu>
         </Toolbar>
       </AppBar>
-
-      {/* Operational Alerts Drawer */}
-      <Drawer
-        anchor="right"
-        open={alertsDrawerOpen}
-        onClose={() => setAlertsDrawerOpen(false)}
-        slotProps={{
-          paper: {
-            sx: {
-              width: { xs: 320, sm: 380 },
-              bgcolor: '#0F172A',
-              color: '#F8FAFC',
-              p: 2.5,
-            },
-          },
-        }}
-      >
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2, pb: 1.5, borderBottom: '1px solid rgba(255, 255, 255, 0.1)' }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <WarningAmberIcon sx={{ color: '#F59E0B' }} />
-            <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '1rem' }}>
-              Operational Alerts ({alerts.length})
-            </Typography>
-          </Box>
-          <Button
-            size="small"
-            sx={{ color: '#94A3B8', fontSize: '0.75rem' }}
-            onClick={() => setAlertsDrawerOpen(false)}
-          >
-            Close
-          </Button>
+      <Drawer anchor="right" open={alertsOpen} onClose={() => setAlertsOpen(false)}
+        slotProps={{ paper: { sx: { width: { xs: 'min(360px, 100vw)', sm: 380 }, bgcolor: appColors.paper, p: 2.5 } } }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, pb: 2 }}>
+          <AlertTriangle size={20} color={appColors.accent} />
+          <Typography component="h2" sx={{ flex: 1, fontSize: 16, fontWeight: 750 }}>Operational alerts</Typography>
+          <IconButton onClick={() => setAlertsOpen(false)} aria-label="Close alerts" size="small"><X size={19} /></IconButton>
         </Box>
-
+        <Typography sx={{ color: appColors.muted, fontSize: 12, mb: 2 }}>{unreadCount} unread of {alerts.length} alerts</Typography>
         <List sx={{ p: 0 }}>
-          {alerts.map((alert) => (
-            <ListItem
-              key={alert.id}
-              sx={{
-                bgcolor: alert.isRead ? 'rgba(255, 255, 255, 0.02)' : 'rgba(220, 38, 38, 0.08)',
-                border: '1px solid',
-                borderColor: alert.isRead ? 'rgba(255, 255, 255, 0.06)' : 'rgba(220, 38, 38, 0.25)',
-                borderRadius: 2,
-                mb: 1.5,
-                p: 1.5,
-                flexDirection: 'column',
-                alignItems: 'flex-start',
-              }}
-            >
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', mb: 0.5 }}>
-                <Typography sx={{ fontWeight: 700, fontSize: '0.84375rem', color: '#F8FAFC' }}>
-                  {alert.title}
-                </Typography>
-                <Chip
-                  label={alert.severity.toUpperCase()}
-                  size="small"
-                  sx={{
-                    height: 18,
-                    fontSize: '0.625rem',
-                    bgcolor: alert.severity === 'high' ? '#DC2626' : alert.severity === 'medium' ? '#EA580C' : '#475569',
-                    color: '#FFFFFF',
-                  }}
-                />
-              </Box>
-              <Typography sx={{ fontSize: '0.78125rem', color: '#94A3B8', mb: 1 }}>
-                {alert.description}
-              </Typography>
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-                <Typography sx={{ fontSize: '0.71875rem', color: '#64748B' }}>
-                  {alert.outletName} · {alert.timestamp}
-                </Typography>
-                {!alert.isRead && (
-                  <Button
-                    size="small"
-                    onClick={() => markAlertAsRead(alert.id)}
-                    sx={{ color: '#22C55E', fontSize: '0.7rem', p: 0, minWidth: 0 }}
-                  >
-                    Mark resolved
-                  </Button>
-                )}
-              </Box>
-            </ListItem>
-          ))}
+          {alerts.map(alert => <ListItem key={alert.id} sx={{
+            flexDirection: 'column', alignItems: 'flex-start', p: 1.5, mb: 1.5, borderRadius: '12px',
+            bgcolor: alert.isRead ? appColors.background : appColors.hover, border: `1px solid ${appColors.divider}`,
+          }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, width: '100%', mb: 0.75 }}>
+              <Typography sx={{ flex: 1, fontSize: 12, fontWeight: 700 }}>{alert.title}</Typography>
+              <Chip label={alert.severity} size="small" color={alert.severity === 'high' ? 'error' : alert.severity === 'medium' ? 'warning' : 'default'} sx={{ height: 20, fontSize: 10 }} />
+            </Box>
+            <Typography sx={{ color: appColors.muted, fontSize: 12, mb: 1 }}>{alert.description}</Typography>
+            <Typography sx={{ color: appColors.muted, fontSize: 10 }}>{alert.outletName} · {alert.timestamp}</Typography>
+            {!alert.isRead && <Button onClick={() => markAlertAsRead(alert.id)} size="small" startIcon={<Check size={14} />} sx={{ mt: 1, fontSize: 11 }}>Mark resolved</Button>}
+          </ListItem>)}
+          {alerts.length === 0 && <Typography sx={{ p: 2, color: appColors.muted, fontSize: 13 }}>You’re all caught up.</Typography>}
         </List>
       </Drawer>
     </>

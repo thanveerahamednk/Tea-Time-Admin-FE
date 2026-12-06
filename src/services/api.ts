@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { useErpStore } from '../stores/useErpStore';
+import { useScopedErpStore } from '../hooks/useScopedErpStore';
 import type { Outlet, LiveOrder, MenuItem, InventoryItem, PurchaseOrder } from '../types';
 
 export const useOutletsQuery = () => {
-  const outlets = useErpStore((s) => s.outlets);
+  const { outlets } = useScopedErpStore();
   return useQuery<Outlet[]>({
-    queryKey: ['outlets'],
+    queryKey: ['outlets', outlets.map(outlet => outlet.id).join(',')],
     queryFn: async () => {
       // Simulate real-time ERP API network latency
       await new Promise((resolve) => setTimeout(resolve, 80));
@@ -16,9 +17,9 @@ export const useOutletsQuery = () => {
 };
 
 export const useOrdersQuery = () => {
-  const orders = useErpStore((s) => s.orders);
+  const { orders, outlets } = useScopedErpStore();
   return useQuery<LiveOrder[]>({
-    queryKey: ['liveOrders'],
+    queryKey: ['liveOrders', outlets.map(outlet => outlet.id).join(',')],
     queryFn: async () => {
       await new Promise((resolve) => setTimeout(resolve, 60));
       return orders;

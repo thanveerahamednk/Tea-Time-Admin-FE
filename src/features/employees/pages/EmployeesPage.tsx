@@ -1,179 +1,60 @@
 import React, { useState } from 'react';
-import {
-  Box,
-  Typography,
-  Card,
-  CardContent,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Chip,
-  TextField,
-  InputAdornment,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  Button,
-} from '@mui/material';
-import SearchIcon from '@mui/icons-material/Search';
-import BadgeIcon from '@mui/icons-material/Badge';
-import PhoneIcon from '@mui/icons-material/Phone';
-import { useErpStore } from '../../../stores/useErpStore';
+import { Alert, Snackbar } from '@mui/material';
+import { BadgeCheck, Plus, Store, Users } from 'lucide-react';
+import { useScopedErpStore } from '../../../hooks/useScopedErpStore';
+import { CommonFilter, type FilterConfig, type SelectedFilters } from '../../../components/widgets/CommonFilter';
+import { FormButton } from '../../../components/forms/FormControls';
+import { ListingPage } from '../../../components/listing/ListingPage';
+import { ListingToolbar } from '../../../components/listing/ListingToolbar';
+import { EmployeeCard, dutyLabels } from '../components/EmployeeCard';
+import { EmployeeDetails } from '../components/EmployeeDetails';
+import { EmployeeForm } from '../components/EmployeeForm';
+import { employeeRoles } from '../employeeFormSchema';
+import type { Employee } from '../../../types';
+import './EmployeesPage.css';
 
 export const EmployeesPage: React.FC = () => {
-  const { employees, outlets, selectedOutletId } = useErpStore();
-  const [searchTerm, setSearchTerm] = useState('');
-  const [roleFilter, setRoleFilter] = useState('ALL');
+  const { employees, outlets, selectedOutletId, setSelectedOutletId } = useScopedErpStore();
+  const [search, setSearch] = useState('');
+  const [filters, setFilters] = useState<SelectedFilters>(() => ({ outlets: selectedOutletId === 'ALL' ? [] : [selectedOutletId] }));
+  const [creating, setCreating] = useState(false);
+  const [viewing, setViewing] = useState<Employee | null>(null);
+  const [notice, setNotice] = useState('');
+  const filterGroups: FilterConfig[] = [
+    { key: 'outlets', label: 'Outlets', icon: <Store size={15} />, options: outlets.map(outlet => ({ id: outlet.id, title: outlet.name })) },
+    { key: 'roles', label: 'Designation', icon: <BadgeCheck size={15} />, options: employeeRoles.map(role => ({ id: role, title: role })) },
+    { key: 'status', label: 'Duty status', icon: <Users size={15} />, options: Object.entries(dutyLabels).map(([id, title]) => ({ id, title })) },
+  ];
+  const matches = (key: string, value: string) => !filters[key]?.length || filters[key].includes(value);
+  const query = search.trim().toLocaleLowerCase();
+  const filtered = employees.filter(employee => matches('outlets', employee.outletId) && matches('roles', employee.role) && matches('status', employee.status)
+    && `${employee.name} ${employee.empCode} ${employee.outletName} ${employee.role} ${employee.phone} ${employee.email ?? ''}`.toLocaleLowerCase().includes(query));
+  const clearFilters = () => { setSearch(''); setFilters({}); setSelectedOutletId('ALL'); };
+  const saved = (employee: Employee) => {
+    setCreating(false);
+    clearFilters();
+    setNotice(`${employee.name} added successfully.`);
+  };
 
-  const filteredEmployees = employees.filter((emp) => {
-    const matchOutlet = selectedOutletId === 'ALL' || emp.outletId === selectedOutletId;
-    const matchRole = roleFilter === 'ALL' || emp.role === roleFilter;
-    const matchSearch =
-      !searchTerm ||
-      emp.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      emp.empCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      emp.outletName.toLowerCase().includes(searchTerm.toLowerCase());
-    return matchOutlet && matchRole && matchSearch;
-  });
-
-  return (
-    <Box sx={{ pb: 4 }}>
-      {/* Header */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <Typography variant="h4" sx={{ fontWeight: 800, color: '#0F172A', letterSpacing: '-0.02em' }}>
-              Employees & Workforce Directory
-            </Typography>
-            <Chip
-              label={`${employees.length} Staff On Record`}
-              size="small"
-              sx={{ bgcolor: '#0F172A', color: '#FFFFFF', fontWeight: 700 }}
-            />
-          </Box>
-          <Typography variant="body2" sx={{ color: '#64748B', mt: 0.5 }}>
-            Branch tea masters, shift supervisors, store managers, and barista staff across 40+ outlets.
-          </Typography>
-        </Box>
-      </Box>
-
-      {/* Filter toolbar */}
-      <Card sx={{ mb: 3, bgcolor: '#FFFFFF' }}>
-        <CardContent sx={{ p: 2, display: 'flex', gap: 2 }}>
-          <TextField
-            size="small"
-            placeholder="Search employee by name, code, or outlet..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            sx={{ flexGrow: 1 }}
-            slotProps={{
-              input: {
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchIcon fontSize="small" sx={{ color: '#94A3B8' }} />
-                  </InputAdornment>
-                ),
-              },
-            }}
-          />
-
-          <FormControl size="small" sx={{ minWidth: 220 }}>
-            <InputLabel>Role Filter</InputLabel>
-            <Select
-              value={roleFilter}
-              label="Role Filter"
-              onChange={(e) => setRoleFilter(e.target.value)}
-            >
-              <MenuItem value="ALL">All Roles</MenuItem>
-              <MenuItem value="Head Tea Master">Head Tea Master</MenuItem>
-              <MenuItem value="Store Manager">Store Manager</MenuItem>
-              <MenuItem value="Shift Supervisor">Shift Supervisor</MenuItem>
-              <MenuItem value="Barista & Cashier">Barista & Cashier</MenuItem>
-              <MenuItem value="Commissary Specialist">Commissary Specialist</MenuItem>
-            </Select>
-          </FormControl>
-        </CardContent>
-      </Card>
-
-      {/* Employees Table */}
-      <Card sx={{ bgcolor: '#FFFFFF' }}>
-        <TableContainer>
-          <Table size="small">
-            <TableHead>
-              <TableRow>
-                <TableCell>Emp Code</TableCell>
-                <TableCell>Full Name</TableCell>
-                <TableCell>Designation / Role</TableCell>
-                <TableCell>Assigned Outlet</TableCell>
-                <TableCell>Shift Schedule</TableCell>
-                <TableCell>Mobile Phone</TableCell>
-                <TableCell align="right">Monthly Salary</TableCell>
-                <TableCell align="center">Duty Status</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {filteredEmployees.map((emp) => {
-                const isOnDuty = emp.status === 'ON_DUTY';
-                return (
-                  <TableRow key={emp.id} hover>
-                    <TableCell sx={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '0.78125rem', color: '#0F172A' }}>
-                      {emp.empCode}
-                    </TableCell>
-                    <TableCell>
-                      <Typography sx={{ fontWeight: 700, fontSize: '0.84375rem', color: '#0F172A' }}>
-                        {emp.name}
-                      </Typography>
-                      <Typography sx={{ fontSize: '0.71875rem', color: '#64748B' }}>
-                        Joined: {emp.joinDate}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Chip
-                        label={emp.role}
-                        size="small"
-                        sx={{
-                          fontSize: '0.6875rem',
-                          fontWeight: 600,
-                          bgcolor: emp.role === 'Head Tea Master' ? '#FEF2F2' : emp.role === 'Store Manager' ? '#F0F9FF' : '#F8FAFC',
-                          color: emp.role === 'Head Tea Master' ? '#DC2626' : emp.role === 'Store Manager' ? '#0284C7' : '#334155',
-                        }}
-                      />
-                    </TableCell>
-                    <TableCell sx={{ fontSize: '0.8125rem', fontWeight: 600, color: '#0F172A' }}>
-                      {emp.outletName}
-                    </TableCell>
-                    <TableCell sx={{ fontSize: '0.78125rem', color: '#475569' }}>
-                      {emp.shift}
-                    </TableCell>
-                    <TableCell sx={{ fontFamily: 'monospace', fontSize: '0.78125rem', color: '#64748B' }}>
-                      {emp.phone}
-                    </TableCell>
-                    <TableCell align="right" sx={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '0.84375rem' }}>
-                      AED {emp.salaryMonthly.toLocaleString()}
-                    </TableCell>
-                    <TableCell align="center">
-                      <Chip
-                        label={emp.status.replace('_', ' ')}
-                        size="small"
-                        sx={{
-                          fontSize: '0.6875rem',
-                          fontWeight: 700,
-                          bgcolor: isOnDuty ? '#F0FDF4' : '#FFF7ED',
-                          color: isOnDuty ? '#16A34A' : '#EA580C',
-                        }}
-                      />
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </TableContainer>
-      </Card>
-    </Box>
-  );
+  return <ListingPage className="employees-page" label="Employees">
+    <ListingToolbar className="employees-toolbar" search={search} onSearchChange={setSearch} searchLabel="Search employees"
+      filters={<CommonFilter filters={filterGroups} selectedFilters={filters} onFilterChange={(key, ids) => {
+        setFilters(previous => ({ ...previous, [key]: ids }));
+        if (key === 'outlets') setSelectedOutletId(ids.length === 1 ? String(ids[0]) : 'ALL');
+      }} onClearAll={() => { setFilters({}); setSelectedOutletId('ALL'); }} />}
+      actions={<FormButton icon={<Plus size={15} />} onClick={() => setCreating(true)} className="employees-create">New Employee</FormButton>} />
+    <div className="employees-content" role="region" aria-label="Employee list" tabIndex={0}>
+      <div className="employees-grid">
+        {filtered.map(employee => <EmployeeCard key={employee.id} employee={employee} onView={() => setViewing(employee)} />)}
+      </div>
+      {!filtered.length && <div className="employees-empty"><Users size={29} /><h2>No employees found</h2><p>Try a different search or clear your filters.</p>
+        <FormButton variant="secondary" onClick={clearFilters}>Clear filters</FormButton>
+      </div>}
+    </div>
+    {creating && <EmployeeForm initialOutletId={selectedOutletId} onClose={() => setCreating(false)} onSaved={saved} />}
+    {viewing && <EmployeeDetails employee={viewing} employees={employees} onClose={() => setViewing(null)} />}
+    <Snackbar open={Boolean(notice)} autoHideDuration={4500} onClose={() => setNotice('')} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}>
+      <Alert severity="success" variant="filled" onClose={() => setNotice('')}>{notice}</Alert>
+    </Snackbar>
+  </ListingPage>;
 };

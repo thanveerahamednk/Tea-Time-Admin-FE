@@ -3,7 +3,8 @@ export type Role =
   | 'OPERATIONS_DIRECTOR' 
   | 'COMMISSARY_MANAGER' 
   | 'OUTLET_MANAGER' 
-  | 'AUDITOR';
+  | 'AUDITOR'
+  | (string & {});
 
 export interface User {
   id: string;
@@ -13,6 +14,7 @@ export interface User {
   avatarUrl?: string;
   assignedOutletId?: string; // If OUTLET_MANAGER, specific outlet; undefined if SUPER_ADMIN
   department: string;
+  accessibleOutletIds?: string[];
 }
 
 export type OutletStatus = 'OPERATIONAL' | 'PEAK_HOURS' | 'MAINTENANCE' | 'OFFLINE';
@@ -136,8 +138,20 @@ export interface Employee {
   phone: string;
   shift: 'Morning (06:00 - 15:00)' | 'Evening (15:00 - 00:00)' | 'Night (00:00 - 08:00)' | 'Split Shift';
   status: 'ON_DUTY' | 'OFF_DUTY' | 'ON_LEAVE';
-  salaryMonthly: number;
+  attendanceToday?: 'PRESENT' | 'ABSENT';
+  salaryMonthly?: number;
   joinDate: string;
+  email?: string;
+  gender?: 'Male' | 'Female' | 'Other' | 'Prefer not to say';
+  dateOfBirth?: string;
+  reportingToId?: string | null;
+  nationality?: string;
+  identityType?: 'Emirates ID' | 'Passport' | 'National ID';
+  identityNumber?: string;
+  employmentType?: 'Permanent (Full-Time)' | 'Part-Time' | 'Contract';
+  photoUrl?: string;
+  createdAt?: string;
+  createdBy?: string;
 }
 
 export interface SystemUser {
@@ -149,6 +163,24 @@ export interface SystemUser {
   status: 'ACTIVE' | 'SUSPENDED';
   lastLogin: string;
   twoFactorEnabled: boolean;
+  employeeId?: string;
+  username?: string;
+  outletIds?: string[];
+  allOutlets?: boolean;
+  createdAt?: string;
+  createdBy?: string;
+}
+
+export interface SystemRole {
+  id: string;
+  name: string;
+  description: string;
+  active: boolean;
+  screenPaths: string[];
+  createdAt: string;
+  createdBy: string;
+  modifiedAt?: string;
+  modifiedBy?: string;
 }
 
 export interface Expense {

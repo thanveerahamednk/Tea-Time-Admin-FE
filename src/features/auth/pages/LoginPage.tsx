@@ -1,383 +1,142 @@
-import React, { useState } from "react";
+﻿import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  Box,
-  Typography,
-  TextField,
-  Button,
-  FormControlLabel,
-  Checkbox,
-  Alert,
-  InputAdornment,
-  IconButton,
-  CircularProgress,
-} from "@mui/material";
-import Visibility from "@mui/icons-material/Visibility";
-import VisibilityOff from "@mui/icons-material/VisibilityOff";
+import { ArrowRight, Check, Eye, EyeOff, LoaderCircle, LockKeyhole, Mail } from "lucide-react";
 import { TeaTimeLogo } from "../../../assets/TeaTimeLogo";
 import { useAuthStore, DEMO_ADMIN_USER } from "../../../stores/useAuthStore";
-import { loginSchema, LoginFormData } from "../schemas/loginSchema";
+import { loginSchema, type LoginFormData } from "../schemas/loginSchema";
 import type { User } from "../../../types";
+import { useErpStore } from "../../../stores/useErpStore";
+import "./LoginPage.css";
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const login = useAuthStore((s) => s.login);
-
   const [formData, setFormData] = useState<LoginFormData>({
     email: "admin@teatimegroup.com",
     password: "Password@2026",
     rememberMe: true,
   });
-
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isLoading, setIsLoading] = useState(false);
-  const [authError, setAuthError] = useState<string | null>(null);
+  const [recoveryOpen, setRecoveryOpen] = useState(false);
 
-  const handleChange = (field: keyof LoginFormData, value: any) => {
+  const handleChange = <K extends keyof LoginFormData>(field: K, value: LoginFormData[K]) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
-    if (errors[field]) {
-      setErrors((prev) => {
-        const copy = { ...prev };
-        delete copy[field];
-        return copy;
-      });
-    }
+    setErrors((prev) => {
+      const copy = { ...prev };
+      delete copy[field];
+      return copy;
+    });
   };
 
   const handleLoginSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setAuthError(null);
-
-    // Zod validation
+    if (isLoading) return;
     const result = loginSchema.safeParse(formData);
     if (!result.success) {
       const fieldErrors: Record<string, string> = {};
       result.error.issues.forEach((issue) => {
-        if (issue.path[0]) {
-          fieldErrors[issue.path[0] as string] = issue.message;
-        }
+        if (issue.path[0]) fieldErrors[issue.path[0] as string] = issue.message;
       });
       setErrors(fieldErrors);
       return;
     }
-
+    const erp = useErpStore.getState();
+    const account = erp.users.find(user => user.email.toLowerCase() === result.data.email.toLowerCase());
+    const role = account ? erp.roles.find(role => role.id === account.role) : undefined;
+    if (account && (account.status !== 'ACTIVE' || !role?.active || !role.screenPaths.length)) {
+      setErrors({ email: 'This account does not have active ERP access. Contact your administrator.' });
+      return;
+    }
+    setErrors({});
     setIsLoading(true);
     setTimeout(() => {
-      setIsLoading(false);
-      const user: User = {
-        ...DEMO_ADMIN_USER,
-        email: formData.email,
-      };
+      const employee = erp.employees.find(item => item.id === account?.employeeId);
+      const user: User = account ? {
+        id: account.id, name: employee?.name ?? account.name, email: account.email, role: account.role,
+        department: employee?.role ?? role!.name, accessibleOutletIds: account.outletIds ?? [],
+      } : { ...DEMO_ADMIN_USER, email: result.data.email };
       login(user);
-      navigate("/dashboard");
+      erp.setSelectedOutletId('ALL');
+      navigate(role?.screenPaths[0] ?? "/dashboard");
     }, 450);
   };
 
   return (
-    <Box
-      sx={{
-        minHeight: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        bgcolor: "#0B0F19",
-        backgroundImage:
-          "radial-gradient(ellipse 80% 50% at 50% -20%, rgba(220, 38, 38, 0.15), transparent 70%)",
-        p: { xs: 2, sm: 4 },
-      }}
-    >
-      <Box
-        sx={{
-          width: "100%",
-          maxWidth: 980,
-          display: "grid",
-          gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
-          borderRadius: 3,
-          overflow: "hidden",
-          boxShadow:
-            "0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08)",
-          bgcolor: "#0F172A",
-        }}
-      >
-        {/* Left Side: Brand Heritage & Official Logo */}
-        <Box
-          sx={{
-            p: { xs: 4, sm: 6 },
-            bgcolor: "#05070B",
-            borderRight: "1px solid rgba(255, 255, 255, 0.07)",
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-            alignItems: "center",
-            textAlign: "center",
-            position: "relative",
-          }}
-        >
-          {/* Subtle glow background */}
-          <Box
-            sx={{
-              position: "absolute",
-              top: "20%",
-              left: "50%",
-              transform: "translate(-50%, -50%)",
-              width: 240,
-              height: 240,
-              bgcolor: "rgba(234, 88, 12, 0.12)",
-              filter: "blur(70px)",
-              borderRadius: "50%",
-              pointerEvents: "none",
-            }}
-          />
-
-          <Box
-            sx={{
-              width: "100%",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-            }}
-          >
-            <TeaTimeLogo variant="full" size="medium" />
-
-            <Typography
-              variant="body2"
-              sx={{
-                color: "#94A3B8",
-                mt: 1.5,
-                maxWidth: 340,
-                fontSize: "0.875rem",
-                lineHeight: 1.6,
-              }}
-            >
-              Connecting 40+ outlets, central commissaries, and live kitchen
-              streams across Oman.
-            </Typography>
-          </Box>
-
-          {/* Network Footprint Highlights */}
-          <Box
-            sx={{
-              width: "100%",
-              mt: 4,
-              pt: 3,
-              borderTop: "1px solid rgba(255, 255, 255, 0.08)",
-              display: "grid",
-              gridTemplateColumns: "repeat(3, 1fr)",
-              gap: 1.5,
-            }}
-          >
-            <Box>
-              <Typography
-                sx={{
-                  color: "#F8FAFC",
-                  fontWeight: 700,
-                  fontSize: "1.25rem",
-                  fontFamily: "monospace",
-                }}
-              >
-                42
-              </Typography>
-              <Typography
-                sx={{ color: "#64748B", fontSize: "0.75rem", fontWeight: 500 }}
-              >
-                Active Outlets
-              </Typography>
-            </Box>
-            <Box>
-              <Typography
-                sx={{
-                  color: "#F8FAFC",
-                  fontWeight: 700,
-                  fontSize: "1.25rem",
-                  fontFamily: "monospace",
-                }}
-              >
-                38.4k
-              </Typography>
-              <Typography
-                sx={{ color: "#64748B", fontSize: "0.75rem", fontWeight: 500 }}
-              >
-                Daily Teas Brewed
-              </Typography>
-            </Box>
-            <Box>
-              <Typography
-                sx={{
-                  color: "#F8FAFC",
-                  fontWeight: 700,
-                  fontSize: "1.25rem",
-                  fontFamily: "monospace",
-                }}
-              >
-                99.8%
-              </Typography>
-              <Typography
-                sx={{ color: "#64748B", fontSize: "0.75rem", fontWeight: 500 }}
-              >
-                POS Uptime
-              </Typography>
-            </Box>
-          </Box>
-        </Box>
-
-        {/* Right Side: Clean Authentication Form */}
-        <Box
-          sx={{
-            p: { xs: 4, sm: 6 },
-            bgcolor: "#FFFFFF",
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "center",
-          }}
-        >
-          <Box sx={{ mb: 3.5 }}>
-            <Typography
-              variant="h4"
-              sx={{
-                fontWeight: 800,
-                color: "#0F172A",
-                letterSpacing: "-0.02em",
-                mb: 0.75,
-              }}
-            >
-              Sign In
-            </Typography>
-          </Box>
-
-          {authError && (
-            <Alert severity="error" sx={{ mb: 3, borderRadius: 2 }}>
-              {authError}
-            </Alert>
-          )}
-
-          <form onSubmit={handleLoginSubmit} noValidate>
-            <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}>
-              <TextField
-                label="Email"
-                variant="outlined"
-                fullWidth
-                size="small"
-                required={true}
-                value={formData.email}
-                onChange={(e) => handleChange("email", e.target.value)}
-                error={Boolean(errors.email)}
-                helperText={errors.email}
-                placeholder="admin@teatimegroup.com"
-                disabled={isLoading}
-              />
-
-              <TextField
-                label="Password"
-                type={showPassword ? "text" : "password"}
-                variant="outlined"
-                fullWidth
-                size="small"
-                required={true}
-                value={formData.password}
-                onChange={(e) => handleChange("password", e.target.value)}
-                error={Boolean(errors.password)}
-                helperText={errors.password}
-                disabled={isLoading}
-                slotProps={{
-                  input: {
-                    endAdornment: (
-                      <InputAdornment position="end">
-                        <IconButton
-                          aria-label="toggle password visibility"
-                          onClick={() => setShowPassword(!showPassword)}
-                          edge="end"
-                          size="small"
-                        >
-                          {showPassword ? (
-                            <VisibilityOff fontSize="small" />
-                          ) : (
-                            <Visibility fontSize="small" />
-                          )}
-                        </IconButton>
-                      </InputAdornment>
-                    ),
-                  },
-                }}
-              />
-
-              <Box
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  mt: -0.5,
-                }}
-              >
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      checked={formData.rememberMe}
-                      onChange={(e) =>
-                        handleChange("rememberMe", e.target.checked)
-                      }
-                      size="small"
-                      sx={{
-                        color: "#DC2626",
-                        "&.Mui-checked": { color: "#DC2626" },
-                      }}
-                    />
-                  }
-                  label={
-                    <Typography
-                      variant="body2"
-                      sx={{ color: "#475569", fontSize: "0.8125rem" }}
-                    >
-                      Remember me
-                    </Typography>
-                  }
-                />
-                <Button
-                  variant="text"
-                  size="small"
-                  sx={{
-                    color: "#64748B",
-                    fontSize: "0.8125rem",
-                    p: 0,
-                    minWidth: 0,
-                  }}
-                  onClick={() =>
-                    alert(
-                      "For password recovery, please contact ERP Security Operations at it-support@teatimegroup.com",
-                    )
-                  }
-                >
-                  Forgot password?
-                </Button>
-              </Box>
-
-              <Button
-                type="submit"
-                variant="contained"
-                fullWidth
-                disabled={isLoading}
-                sx={{
-                  bgcolor: "#DC2626",
-                  color: "#FFFFFF",
-                  py: 1.35,
-                  fontSize: "0.9375rem",
-                  fontWeight: 700,
-                  mt: 1,
-                  "&:hover": {
-                    bgcolor: "#B91C1C",
-                  },
-                }}
-              >
-                {isLoading ? (
-                  <CircularProgress size={22} color="inherit" />
-                ) : (
-                  "Sign In"
-                )}
-              </Button>
-            </Box>
-          </form>
-        </Box>
-      </Box>
-    </Box>
+    <main className="login-page">
+      <div className="login-card">
+        <section className="login-brand" aria-label="TeaTime Restaurant">
+          <div className="login-brand-content">
+            <TeaTimeLogo variant="restaurant" />
+            <div className="login-brand-rule" aria-hidden="true" />
+            <h1 className="login-headline">Operate Smarter,<br />Serve <span>Better</span></h1>
+          </div>
+        </section>
+        <section className="login-panel" aria-labelledby="login-title">
+          <svg className="login-waves" viewBox="0 0 640 180" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="login-wave-fill" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#fff8f4" stopOpacity="0.2" />
+                <stop offset="100%" stopColor="#fbd3ca" stopOpacity="0.6" />
+              </linearGradient>
+            </defs>
+            <path d="M0 148 C160 104 164 190 330 115 S534 8 640 22 V180 H0Z" fill="url(#login-wave-fill)" stroke="#fff" strokeWidth="2" />
+            <path d="M70 180 C240 196 322 93 453 69 S580 74 640 97 V180Z" fill="url(#login-wave-fill)" stroke="#fff" strokeWidth="2" />
+          </svg>
+          <div className="login-form-content">
+            <header className="login-form-heading">
+              <h2 id="login-title">Sign In</h2>
+              <p>Access your TeaTime restaurant system</p>
+            </header>
+            <form onSubmit={handleLoginSubmit} noValidate aria-busy={isLoading}>
+              <div className="login-field">
+                <label htmlFor="login-email">Email <span>*</span></label>
+                <div className={`login-input-wrap${errors.email ? " has-error" : ""}`}>
+                  <Mail size={21} aria-hidden="true" />
+                  <input id="login-email" name="email" type="email" autoComplete="username" required
+                    value={formData.email} onChange={(e) => handleChange("email", e.target.value)}
+                    placeholder="admin@teatimegroup.com" disabled={isLoading}
+                    aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "login-email-error" : undefined} />
+                </div>
+                {errors.email && <p className="login-field-error" id="login-email-error" role="alert">{errors.email}</p>}
+              </div>
+              <div className="login-field">
+                <label htmlFor="login-password">Password <span>*</span></label>
+                <div className={`login-input-wrap${errors.password ? " has-error" : ""}`}>
+                  <LockKeyhole size={21} aria-hidden="true" />
+                  <input id="login-password" name="password" type={showPassword ? "text" : "password"}
+                    autoComplete="current-password" required value={formData.password}
+                    onChange={(e) => handleChange("password", e.target.value)} disabled={isLoading}
+                    aria-invalid={Boolean(errors.password)} aria-describedby={errors.password ? "login-password-error" : undefined} />
+                  <button className="login-password-toggle" type="button" disabled={isLoading}
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}>
+                    {showPassword ? <EyeOff size={22} /> : <Eye size={22} />}
+                  </button>
+                </div>
+                {errors.password && <p className="login-field-error" id="login-password-error" role="alert">{errors.password}</p>}
+              </div>
+              <div className="login-options">
+                <label className="login-remember">
+                  <input type="checkbox" name="rememberMe" checked={formData.rememberMe}
+                    onChange={(e) => handleChange("rememberMe", e.target.checked)} disabled={isLoading} />
+                  <span className="login-checkbox" aria-hidden="true"><Check size={17} strokeWidth={3} /></span>
+                  <span>Remember me</span>
+                </label>
+                <button type="button" className="login-forgot" onClick={() => setRecoveryOpen((prev) => !prev)}
+                  aria-expanded={recoveryOpen} aria-controls="login-recovery">Forgot password?</button>
+              </div>
+              {recoveryOpen && <p className="login-recovery" id="login-recovery" role="status">
+                For password recovery, contact your IT team at <a href="mailto:it-support@teatimegroup.com">it-support@teatimegroup.com</a>.
+              </p>}
+              <button type="submit" className="login-submit" disabled={isLoading}>
+                {isLoading ? <><LoaderCircle className="login-spinner" size={23} aria-hidden="true" /> Signing in…</> : <>Sign In <ArrowRight size={25} aria-hidden="true" /></>}
+              </button>
+            </form>
+          </div>
+        </section>
+      </div>
+    </main>
   );
 };

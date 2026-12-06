@@ -1,0 +1,38 @@
+.employees-page { --employee-border: var(--form-border); background: #fff; }
+.employees-toolbar { border-bottom: 1px solid var(--employee-border); }
+.employees-content { flex: 1; min-height: 0; overflow: auto; padding: 8px; }
+.employees-content:focus-visible { outline: 2px solid var(--form-primary); outline-offset: -2px; }
+.employees-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(208px, 1fr)); gap: 6px; }
+.employee-card { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; min-width: 0; padding: 10px; border: 1px solid var(--form-card-border); border-radius: 4px; background: #fff; box-shadow: none; }
+.employee-status { display: inline-flex; align-items: center; min-height: 18px; padding: 2px 8px; border-radius: 10px; background: #f1eee9; color: var(--form-muted); font-size: 9px; font-weight: 600; line-height: 1.4; }
+.employee-status.is-on_duty { background: #e8f7ec; color: #287a40; }
+.employee-status.is-on_leave { background: #fff3df; color: #a16614; }
+.employee-card-person { display: flex; align-items: center; gap: 9px; width: 100%; min-width: 0; }
+.employee-card-person > div:last-child { min-width: 0; }
+.employee-avatar.MuiAvatar-root { flex-shrink: 0; width: 39px; height: 39px; background: var(--form-hover); color: var(--form-primary); font-size: 12px; font-weight: 600; }
+.employee-card-person h2 { margin: 0; overflow: hidden; color: var(--form-text); font-size: 12px; font-weight: 600; line-height: 1.5; white-space: nowrap; text-overflow: ellipsis; }
+.employee-card-person p { margin: 2px 0 0; overflow: hidden; color: var(--form-muted); font-size: 10px; white-space: nowrap; text-overflow: ellipsis; }
+.employee-card-facts { display: grid; gap: 10px; width: 100%; padding: 10px 8px; border: 1px solid var(--employee-border); border-radius: 4px; background: var(--form-surface); }
+.employee-card-facts > span, .employee-card-facts > a { display: flex; align-items: center; gap: 7px; min-width: 0; overflow: hidden; color: var(--form-text); font-size: 10px; line-height: 1.5; text-decoration: none; white-space: nowrap; text-overflow: ellipsis; }
+.employee-card-facts svg { flex-shrink: 0; color: var(--form-muted); }
+.employee-card-facts a:hover { color: var(--form-primary); }
+.employee-card-facts > .employee-card-code { font-weight: 600; }
+.employee-card-meta { display: grid; gap: 6px; width: 100%; margin-top: auto; }
+.employee-card-meta p { margin: 0; color: var(--form-muted); font-size: 9px; line-height: 1.5; }
+.employee-card-meta p > span { color: var(--form-text); }
+.employee-card-meta > div { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+.employee-card-meta > div > p { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.employee-card-meta .erp-form-button { flex-shrink: 0; min-height: 18px; padding: 0; font-size: 9px; }
+.employees-empty { display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 65px 15px; color: var(--form-muted); text-align: center; }
+.employees-empty h2 { margin: 0; color: var(--form-text); font-size: 15px; font-weight: 600; }
+.employees-empty p { margin: 0 0 5px; font-size: 12px; }
+.employee-details-person { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+.employee-details-person .MuiAvatar-root { width: 52px; height: 52px; background: var(--form-hover); color: var(--form-primary); font-size: 16px; }
+.employee-details-person h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.employee-details-person p { margin: 4px 0 0; color: var(--form-muted); font-size: 12px; }
+.employee-details-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; margin: 0; }
+.employee-details-grid > div { min-width: 0; }
+.employee-details-grid dt { color: var(--form-muted); font-size: 11px; }
+.employee-details-grid dd { margin: 5px 0 0; overflow-wrap: anywhere; color: var(--form-text); font-size: 12px; }
+@media (max-width: 700px) { .employees-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); } }
+@media (max-width: 440px) { .employees-grid { grid-template-columns: minmax(0, 1fr); } .employee-details-grid { grid-template-columns: minmax(0, 1fr); } }

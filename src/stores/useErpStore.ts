@@ -8,6 +8,7 @@ import type {
   OperationalAlert,
   Employee,
   SystemUser,
+  SystemRole,
   Expense,
   StoreTerminal,
 } from '../types';
@@ -23,6 +24,7 @@ import {
   INITIAL_EXPENSES,
   INITIAL_STORE_TERMINALS,
 } from '../services/mockData';
+import { INITIAL_ROLES } from '../services/roleData';
 
 export type TimeRange = 'TODAY' | 'YESTERDAY' | 'THIS_WEEK' | 'THIS_MONTH';
 
@@ -42,6 +44,7 @@ interface ErpState {
   alerts: OperationalAlert[];
   employees: Employee[];
   users: SystemUser[];
+  roles: SystemRole[];
   expenses: Expense[];
   storeTerminals: StoreTerminal[];
 
@@ -72,6 +75,9 @@ interface ErpState {
   dismissAlert: (alertId: string) => void;
 
   // Employees, expenses, store actions
+  addEmployee: (employee: Employee) => void;
+  saveUser: (user: SystemUser) => void;
+  saveRole: (role: SystemRole) => void;
   addExpense: (expense: Omit<Expense, 'id'>) => void;
   toggleUserStatus: (userId: string) => void;
 }
@@ -90,6 +96,7 @@ export const useErpStore = create<ErpState>((set) => ({
   alerts: INITIAL_ALERTS,
   employees: INITIAL_EMPLOYEES,
   users: INITIAL_USERS,
+  roles: INITIAL_ROLES,
   expenses: INITIAL_EXPENSES,
   storeTerminals: INITIAL_STORE_TERMINALS,
 
@@ -173,6 +180,12 @@ export const useErpStore = create<ErpState>((set) => ({
       alerts: state.alerts.filter((alt) => alt.id !== alertId),
     }));
   },
+
+  addEmployee: (employee) => set(state => ({ employees: [employee, ...state.employees] })),
+  saveUser: (user) => set(state => ({ users: state.users.some(item => item.id === user.id)
+    ? state.users.map(item => item.id === user.id ? user : item) : [user, ...state.users] })),
+  saveRole: (role) => set(state => ({ roles: state.roles.some(item => item.id === role.id)
+    ? state.roles.map(item => item.id === role.id ? role : item) : [...state.roles, role] })),
 
   addExpense: (exp) => {
     const id = `exp-${Date.now()}`;

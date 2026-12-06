@@ -1,0 +1,55 @@
+.erp-form-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: 12px; color: var(--form-text); }
+.erp-form-panel { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; background: #fff; color: var(--form-text); }
+.erp-form-field > label:first-child { width: fit-content; font-size: 12px; font-weight: 500; color: var(--form-muted); }
+.erp-form-required { color: var(--form-primary); }
+.erp-form-input { width: 100%; min-width: 0; height: 35px; padding: 7px 10px; border: 1px solid var(--form-border); border-radius: 4px; outline: none; background: #fff; color: var(--form-text); font: inherit; font-size: 12px; }
+.erp-form-input::placeholder { color: var(--form-muted); opacity: 0.7; }
+.erp-form-input:disabled { background: var(--form-background); color: var(--form-muted); }
+.erp-form-input[readonly] { background: var(--form-background); color: var(--form-muted); }
+.erp-form-input:hover:not(:disabled) { border-color: var(--form-muted); }
+.erp-form-input:focus { border-color: var(--form-primary); box-shadow: 0 0 0 2px #e51c280a; }
+.erp-form-field.has-error .erp-form-input, .erp-form-field.has-error .erp-date-trigger { border-color: var(--form-primary); }
+.erp-form-error { margin: 0; color: var(--form-primary); font-size: 11px; line-height: 1.5; }
+.erp-form-field .erp-date-trigger.MuiButton-root { justify-content: flex-start; width: 100%; min-height: 35px; height: 35px; padding: 7px 10px; border-radius: 4px; background: #fff; color: var(--form-text); font-size: 12px; }
+.erp-form-field .erp-date-trigger .MuiButton-startIcon { order: 2; margin: 0 0 0 auto; color: var(--form-muted); }
+.erp-form-field .erp-date-trigger .MuiButton-endIcon { display: none; }
+.erp-form-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 35px; padding: 7px 14px; border: 1px solid transparent; border-radius: 5px; background: var(--form-primary); color: #fff; font: inherit; font-size: 12px; font-weight: 600; line-height: 1.5; cursor: pointer; }
+.erp-form-button:hover { background: var(--form-primary-dark); }
+.erp-form-button.is-secondary { border-color: var(--form-border); background: #fff; color: var(--form-text); font-weight: 500; }
+.erp-form-button.is-secondary:hover { border-color: var(--form-muted); background: var(--form-background); }
+.erp-form-button.is-quiet { padding: 3px 0; min-height: 24px; width: fit-content; background: transparent; color: var(--form-primary); font-size: 11px; font-weight: 500; }
+.erp-form-button.is-quiet:hover { text-decoration: underline; }
+.erp-form-button:disabled { opacity: 0.5; cursor: default; }
+.erp-form-button:focus-visible, .erp-form-field .erp-date-trigger:focus-visible { outline: 2px solid var(--form-primary); outline-offset: 2px; }
+.erp-form-modal.MuiPaper-root { width: 800px; max-width: calc(100vw - 32px); height: 628px; max-height: calc(100dvh - 32px); margin: 16px; border: 1px solid var(--form-border); border-radius: 12px; background: #fff; color: var(--form-text); }
+.erp-form-modal-header { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; min-height: 45px; padding: 8px 12px 8px 16px; border-bottom: 1px solid var(--form-border); }
+.erp-form-modal-header h2 { margin: 0; font-size: 14px; font-weight: 600; }
+.erp-form-modal-header .MuiIconButton-root { color: var(--form-muted); }
+.erp-form-modal-form { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.erp-form-modal-body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 55px 24px; }
+.erp-form-stack { display: grid; gap: 13px; width: 100%; max-width: 320px; }
+.erp-form-modal-footer { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-shrink: 0; padding: 8px 15px; min-height: 51px; border-top: 1px solid var(--form-border); background: #fff; }
+.erp-form-modal-footer .erp-form-button { min-width: 114px; }
+.erp-form-upload { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; min-height: 164px; padding: 17px; border: 1px dashed var(--form-border); border-radius: 5px; color: var(--form-muted); text-align: center; cursor: pointer; }
+.erp-form-upload > span { color: var(--form-text); font-size: 12px; font-weight: 400; }
+.erp-form-upload > small { color: var(--form-muted); font-size: 10px; font-weight: 400; }
+.erp-form-upload img { width: 62px; height: 62px; border-radius: 50%; object-fit: cover; }
+.erp-form-upload.is-dragging, .erp-form-upload:hover { border-color: var(--form-primary); background: var(--form-hover); }
+.erp-form-upload:focus-within { outline: 2px solid var(--form-primary); outline-offset: 2px; }
+.erp-form-visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.erp-form-section-label { margin: 0 0 -2px; padding-bottom: 8px; border-bottom: 1px solid var(--form-border); color: var(--form-text); font-size: 12px; font-weight: 600; }
+.erp-form-multi-select .MuiOutlinedInput-root { padding: 3px 32px 3px 5px; border-radius: 4px; background: #fff; font-size: 12px; }
+.erp-form-multi-select .MuiAutocomplete-input { min-height: 24px; font-size: 12px; }
+.erp-form-multi-select .MuiChip-root { height: 24px; border: 1px solid var(--form-border); border-radius: 4px; background: var(--form-hover); color: var(--form-text); font-size: 10px; }
+.erp-form-multi-select .MuiChip-deleteIcon { width: 15px; }
+.erp-form-multi-actions { display: flex; align-items: center; gap: 12px; }
+.erp-form-switch { display: flex; align-items: center; gap: 9px; position: relative; width: fit-content; min-height: 30px; color: var(--form-muted); font-size: 12px; cursor: pointer; }
+.erp-form-switch input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.erp-form-switch i { position: relative; width: 35px; height: 20px; border-radius: 12px; background: var(--form-border); }
+.erp-form-switch i::after { position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; content: ''; transition: transform 120ms; }
+.erp-form-switch input:checked + i { background: var(--form-primary); }
+.erp-form-switch input:checked + i::after { transform: translateX(15px); }
+.erp-form-switch input:focus-visible + i { outline: 2px solid var(--form-primary); outline-offset: 2px; }
+.erp-form-switch input:disabled + i { opacity: 0.5; }
+.erp-form-switch small { color: var(--form-muted); font-size: 10px; }
+@media (max-width: 560px) { .erp-form-modal-body { padding: 16px 18px 24px; } .erp-form-stack { max-width: none; } .erp-form-modal-footer .erp-form-button { min-width: 96px; } }

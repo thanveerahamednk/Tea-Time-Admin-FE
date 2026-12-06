@@ -1,0 +1,5 @@
+.erp-common-tabs { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 2px; width: fit-content; padding: 3px; border-radius: 16px; background: var(--form-hover); }
+.erp-common-tabs > button { min-height: 25px; padding: 4px 11px; border: 0; border-radius: 13px; background: transparent; color: var(--form-muted); font: inherit; font-size: 11px; line-height: 1.5; cursor: pointer; }
+.erp-common-tabs > button[aria-selected="true"] { background: var(--form-primary); color: #fff; font-weight: 600; }
+.erp-common-tabs > button:focus-visible { outline: 2px solid var(--form-primary); outline-offset: 2px; }
+.erp-common-tabs > button:disabled { opacity: 0.4; cursor: default; }

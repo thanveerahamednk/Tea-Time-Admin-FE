@@ -1,0 +1,22 @@
+.users-access-panel { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; }
+.users-access-panel > .erp-data-table { flex: 1; min-height: 0; }
+.access-status { display: inline-block; padding: 2px 6px; border-radius: 4px; background: #fff0ed; color: #b54444; font-size: 10px; }
+.access-status.is-active { background: #edf8ef; color: #29853a; }
+.access-inactive-label { margin-left: 6px; color: #a16a29; font-size: 9px; }
+.role-form-summary { display: grid; gap: 14px; max-width: 530px; margin-bottom: 22px; }
+.role-permissions { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 260px; border: 1px solid var(--form-border); border-radius: 5px; overflow: hidden; }
+.role-screen-list { max-height: 300px; overflow-y: auto; border-right: 1px solid var(--form-border); }
+.role-screen-list button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 36px; padding: 8px 10px; border: 0; border-bottom: 1px solid var(--form-border); background: #fff; color: var(--form-muted); font: inherit; font-size: 11px; text-align: left; cursor: pointer; }
+.role-screen-list button > span { flex: 1; }
+.role-screen-list button[aria-pressed="true"] { background: var(--form-hover); color: var(--form-primary); }
+.role-screen-list button i { width: 5px; height: 5px; border-radius: 50%; background: #29853a; }
+.role-screen-list button:focus-visible { outline: 2px solid var(--form-primary); outline-offset: -2px; }
+.role-screen-details { padding: 16px; }
+.role-screen-details h3 { margin: 0 0 12px; color: var(--form-text); font-size: 13px; font-weight: 600; }
+.role-screen-details p { margin: 13px 0 0; color: var(--form-muted); font-size: 11px; line-height: 1.6; }
+@media (max-width: 600px) {
+  .role-permissions { grid-template-columns: 130px minmax(0, 1fr); }
+  .role-screen-list button { gap: 4px; padding: 7px 6px; font-size: 10px; }
+  .role-screen-details { padding: 10px; }
+  .role-screen-details .erp-form-switch { flex-wrap: wrap; }
+}
